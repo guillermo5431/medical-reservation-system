@@ -26,17 +26,20 @@ const loginLimiter = rateLimit({
 
 // JWT Verification Middleware
 const verifyJWT = (req, res, next) => {
-    const token = req.header('Authorization').split(' ')[1];
-    if (!token) return res.status(401).json({ message: 'Access Denied' });
+  const authHeader = req.header('Authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ message: 'Access Denied' });
+  }
 
-    try {
-        const verified = jwt.verify(token, jwtSecret);
-        req.user = verified;
-        next();
-    } catch (err) {
-        res.status(400).json({ message: 'Invalid Token' });
-    }
-}
+  const token = authHeader.split(' ')[1];
+  try {
+    const verified = jwt.verify(token, jwtSecret);
+    req.user = verified;
+    next();
+  } catch (err) {
+    res.status(400).json({ message: 'Invalid Token' });
+  }
+};
 
 app.post('/partner/login', async (req, res) => {
     const {email, password } = req.body;
@@ -208,16 +211,185 @@ app.get('/offices', async (req, res) => {
     }
 });
 
-// fetching appointment data
+// Helper to return current user's profile + role-specific ID (patient_id / doctor_id / admin_id)
+app.get('/me', verifyJWT, async (req, res) => {
+  try {
+    const { id: userId, role } = req.user;
+    let profile = { id: userId, role };
+
+    if (role === 'patient') {
+      const [rows] = await pool.query(
+        'SELECT patient_id, name FROM patient WHERE user_id = ?',
+        [userId]
+      );
+      if (rows[0]) profile = { ...profile, patientId: rows[0].patient_id, name: rows[0].name };
+    } else if (role === 'doctor') {
+      const [rows] = await pool.query(
+        'SELECT doctor_id, name, office_id, specialty FROM doctor WHERE user_id = ?',
+        [userId]
+      );
+      if (rows[0]) {
+        profile = {
+          ...profile,
+          doctorId: rows[0].doctor_id,
+          name: rows[0].name,
+          officeId: rows[0].office_id,
+        };
+      }
+    } else if (role === 'admin') {
+      const [rows] = await pool.query(
+        'SELECT admin_id, name, office_id FROM admin WHERE user_id = ?',
+        [userId]
+      );
+      if (rows[0]) {
+        profile = {
+          ...profile,
+          adminId: rows[0].admin_id,
+          name: rows[0].name,
+          officeId: rows[0].office_id,
+        };
+      }
+    }
+
+    res.json({ user: profile });
+  } catch (err) {
+    console.error('Error fetching current user:', err);
+    res.status(500).json({ message: 'Error fetching user profile' });
+  }
+});
+
+
+// Role-scoped appointments with office, stattus, patient, and doctor filters
 app.get('/appointments', verifyJWT, async (req, res) => {
     try {
-        const [appointments] = await pool.query('SELECT * FROM appointment');
-        res.json(appointments);
+        const { id: userId, role } = req.user;
+        const {officeId, doctorId, statusId, date, search } = req.query;
+
+        let sql = `
+        SELECT
+            appt.appointment_id
+            appt.patient_id,
+            appt.doctor_id,
+            appt.office_id,
+            appt.appointment_status_id,
+            appt.date,
+            appt.slotted_time,
+            appt.specialist_status,
+            pat.name AS patient_name,
+            doc.name AS doctor_name,
+            doc.specialty,
+            off.address AS office_address,
+            off.city AS office_city,
+            off.state AS office_state,
+            COALESCE(s.status_name, 'Scheduled') AS status_name
+        FROM appointment appt
+        JOIN patient pat ON appt.patient_id = pat.patient_id
+        JOIN doctor doc ON appt.doctor_id = doc.doctor_id
+        JOIN office off ON appt.office_id = off.office_id
+        LEFT JOIN appointment_status s ON appt.appointment_status_id = s.idappointment_status
+        WHERE 1=1
+        `;
+    const params = [];
+
+    // Enforce ownership/role scoe on the backend
+    if (role === 'patient') {
+        sql += ' AND pat.user_id = ?';
+        params.push(userId);
+    } else if (role === 'doctor') {
+        sql += ' AND doc.user_id = ?'
+        params.push(userId);
+    } else if (role !== 'admin') {
+        return res.status(403).json({ message: 'Forbidden'});
+    }
+
+    // Location (office) filter available to all roles
+    if (officeId) {
+        sql += ' AND appt.office_id = ?'
+        params.push(officeId)
+    }
+
+    // Doctor filter for admin ( and patients)
+    if (doctorId) {
+        sql += ' AND appt.office_id = ?'
+        params.push(doctorId)
+    }
+
+    if (statusId) {
+        sql += ' AND appt.appointment_status_id = ?';
+        params.push(statusId)
+    }
+
+    if (date) {
+        sql += ' AND appt.date = ?'
+        params.push(date)
+    }
+
+    if (search && search.trim()) {
+        sql == ' AND (pat.name LIKE ? OR doc.name LIKE ? OR doc.speciality LIKE ? OR off.city LIKE ?)';
+        const TERM = `%${search.trim()}%`;
+        params.push(term, term, term, term);
+    }
+
+    sql += ' ORDER BY appt.date ASC, appt.slotted_time ASC';
+
+    const [appointments] = await pool.query(sql, params);
+    res.json({ appointments });
     } catch (err) {
-        console.error('Error fetching appointments:', err);
+        console.error("Error fetching appointments", err);
         res.status(500).json({ message: 'Error fetching appointments' });
     }
 });
+
+// Update appointment status by status_name (e.g 'Completed', 'Cancelled', 'No-Show')
+app.patch('/appoinments/:id/status', verifyJWT, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { statusName } = req.body;
+        const { role } = req.user;
+
+        if (!statusName) {
+            return res.status(400).json({ message: 'statusName is required' });
+        }
+
+        // Basic role action guard
+        if (role === 'patient' && statusName !== 'Cancelled') {
+            return res.status(403).json({ message: 'Patients can only cancel appointments'});
+        }
+        if (role === 'doctor' && !['Completed', 'No-Show', 'Cancelled'].includes(statusName)) {
+            return res.status(403).json({ message: 'Invalid status transition for doctor' });
+        }
+
+        const [statusRows] = await pool.query(
+            'SELECT idappointment_status FROM appointment_status WHERE LOWER(status_name) = LOWER(?)',
+            [statusName]
+        );
+
+        if (statusRows.length === 0) {
+            return res.status(400).json({ message : `Unknown status: ${statusName}` });
+        }
+
+        const statusId = statusRows[0].idappointment_status;
+
+        const [result] = await pool.query( 
+            'UPDATE appointment SET appointment_status_id = ? WHERE appointment_id = ?',
+            [statusId, id]
+        )
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: 'Appointment not found' });
+        }
+
+        res.json({
+            message: 'Appointment updated',
+            appointment_id: Number(id),
+            appointment_status_id: statusId,
+            status_name: statusName,
+        });
+    } catch (err) {
+        console.error('Error updating appointment status:', err);
+        res.status(500).json({ message: 'Error updating appointment status '});
+    }
+})
 
 app.get('/doctors', verifyJWT, async (req, res) => {
     try {

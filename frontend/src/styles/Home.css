@@ -1,0 +1,526 @@
+
+/* =========================================
+   GLOBAL STYLES
+   ========================================= */
+
+/* Makes padding and borders part of element dimensions */
+* {
+    box-sizing: border-box;
+}
+
+/* Main home page styling */
+.home {
+    width: 100%;
+    font-family: Arial, sans-serif;
+    color: #263746;
+}
+
+/* General styling shared by page sections */
+.section {
+    padding: 75px 8%;
+    text-align: center;
+}
+
+/* Section headings */
+.section h2 {
+    font-size: 32px;
+    color: #174b63;
+    margin-bottom: 20px;
+}
+
+
+/* =========================================
+   HERO CAROUSEL
+   ========================================= */
+
+/* Main carousel container */
+.hero {
+    height: 550px;
+    position: relative;
+    overflow: hidden;
+    background: #174b63;
+}
+
+/* Container holding all carousel images */
+.hero-images {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Individual carousel images */
+.hero-image {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+
+    /* Images are hidden until activated */
+    opacity: 0;
+
+    /* Smooth crossfade between images */
+    transition: opacity 1.5s ease-in-out,
+                transform 5s ease-in-out;
+
+    /* Slight zoom before becoming active */
+    transform: scale(1.08);
+}
+
+/* Currently active image */
+.hero-image.active {
+    opacity: 1;
+
+    /* Slowly zoom out while fading in */
+    transform: scale(1);
+}
+
+
+/* =========================================
+   ANIMATED IMAGE SHADE
+   ========================================= */
+
+/* Dark shade covering the carousel images */
+.hero-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+
+    /* Color and darkness of the shade */
+    background: rgba(9, 35, 49, 0.40);
+
+    /* Start transparent */
+    opacity: 0;
+
+    /* Slowly fade the shade in */
+    animation: shadeFade 1.8s ease-in-out forwards;
+
+    /* Allows clicks to pass through */
+    pointer-events: none;
+}
+
+/* Shade gradually becomes visible */
+@keyframes shadeFade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+/* =========================================
+   HERO TEXT OVERLAY
+   ========================================= */
+
+/* Text positioned above the animated shade */
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    /* Shade is controlled separately */
+    background: transparent;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    padding: 30px;
+    color: white;
+
+    /* Text animation when slide changes */
+    animation: textFade 1s ease-in-out;
+}
+
+/* Text fades in and moves upward */
+@keyframes textFade {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Main carousel heading */
+.hero-overlay h1 {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+/* Carousel description */
+.hero-overlay p {
+    font-size: 18px;
+    max-width: 650px;
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   HERO AND APPOINTMENT BUTTONS
+   ========================================= */
+
+/* Carousel and appointment buttons */
+.hero-btn,
+.appointment-btn {
+    display: inline-block;
+    padding: 14px 28px;
+    background: #39a6a3;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    margin-top: 20px;
+    font-weight: bold;
+
+    transition: background 0.3s ease,
+                transform 0.3s ease;
+}
+
+/* Button hover effect */
+.hero-btn:hover,
+.appointment-btn:hover {
+    background: #278986;
+    transform: translateY(-3px);
+}
+
+
+/* =========================================
+   CAROUSEL NAVIGATION BUTTONS
+   ========================================= */
+
+/* Previous and next carousel buttons */
+.carousel-btn {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    transform: translateY(-50%);
+
+    border: none;
+    background: rgba(255, 255, 255, 0.8);
+    color: #174b63;
+
+    font-size: 25px;
+    padding: 12px 17px;
+    cursor: pointer;
+    border-radius: 50%;
+
+    transition: background 0.3s ease,
+                transform 0.3s ease,
+                color 0.3s ease;
+}
+
+/* Carousel arrow hover effect */
+.carousel-btn:hover {
+    background: #39a6a3;
+    color: white;
+    transform: translateY(-50%) scale(1.15);
+}
+
+/* Previous slide button position */
+.prev {
+    left: 20px;
+}
+
+/* Next slide button position */
+.next {
+    right: 20px;
+}
+
+/* Container for carousel navigation dots */
+.carousel-dots {
+    position: absolute;
+    z-index: 3;
+    bottom: 25px;
+    width: 100%;
+
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* Individual carousel dots */
+.dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: none;
+    background: white;
+    opacity: 0.5;
+    cursor: pointer;
+
+    transition: opacity 0.3s ease,
+                background 0.3s ease,
+                transform 0.3s ease;
+}
+
+/* Active carousel dot */
+.dot.active {
+    opacity: 1;
+    background: #39a6a3;
+    transform: scale(1.3);
+}
+
+/* Dot hover effect */
+.dot:hover {
+    opacity: 1;
+}
+
+
+/* =========================================
+   ABOUT SECTION
+   ========================================= */
+
+.about {
+    background: #f2f8fa;
+}
+
+/* Controls the width and spacing of about content */
+.section-content {
+    max-width: 750px;
+    margin: auto;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   SERVICES SECTION
+   ========================================= */
+
+/* Description below section headings */
+.section-description {
+    margin-bottom: 35px;
+}
+
+/* Grid layout for services and benefits */
+.service-grid,
+.benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    margin-top: 35px;
+}
+
+/* Individual service cards */
+.service-card {
+    padding: 30px 20px;
+    border-radius: 12px;
+    background: #f2f8fa;
+
+    /* Smooth card hover transition */
+    transition: transform 0.3s ease;
+}
+
+/* Moves service cards slightly upward on hover */
+.service-card:hover {
+    transform: translateY(-6px);
+}
+
+/* Service icons */
+.service-card span {
+    font-size: 35px;
+}
+
+/* Service and benefits headings */
+.service-card h3,
+.benefits-grid h3 {
+    color: #174b63;
+}
+
+
+/* =========================================
+   WHY CHOOSE US SECTION
+   ========================================= */
+
+.why-us {
+    background: #eaf4f6;
+}
+
+/* Individual benefit items */
+.benefits-grid > div {
+    padding: 15px;
+}
+
+
+/* =========================================
+   MEDICAL TEAM SECTION
+   ========================================= */
+
+/* Team member container */
+.team-grid {
+    display: flex;
+    justify-content: center;
+    gap: 35px;
+    margin-top: 35px;
+    flex-wrap: wrap;
+}
+
+/* Individual team member cards */
+.team-card {
+    width: 250px;
+}
+
+/* Team member images */
+.team-card img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+
+/* =========================================
+   TESTIMONIALS SECTION
+   ========================================= */
+
+.testimonials {
+    background: #f2f8fa;
+}
+
+/* Patient testimonial card */
+.testimonial-card {
+    max-width: 650px;
+    margin: 30px auto 0;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   APPOINTMENT SECTION
+   ========================================= */
+
+.appointment {
+    background: #174b63;
+    color: white;
+}
+
+/* Appointment heading */
+.appointment h2 {
+    color: white;
+}
+
+
+/* =========================================
+   CONTACT SECTION
+   ========================================= */
+
+.contact-info {
+    line-height: 2;
+}
+
+
+/* =========================================
+   FOOTER
+   ========================================= */
+
+.footer {
+    background: #102f40;
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN - TABLETS
+   ========================================= */
+
+@media (max-width: 768px) {
+
+    /* Reduce carousel height on smaller screens */
+    .hero {
+        height: 420px;
+    }
+
+    /* Reduce carousel heading size */
+    .hero-overlay h1 {
+        font-size: 32px;
+    }
+
+    /* Reduce carousel description size */
+    .hero-overlay p {
+        font-size: 15px;
+    }
+
+    /* Adjust section spacing */
+    .section {
+        padding: 55px 6%;
+    }
+
+    /* Display service and benefits cards in two columns */
+    .service-grid,
+    .benefits-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN - MOBILE PHONES
+   ========================================= */
+
+@media (max-width: 480px) {
+
+    /* Display cards in a single column */
+    .service-grid,
+    .benefits-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Smaller carousel heading */
+    .hero-overlay h1 {
+        font-size: 27px;
+    }
+
+    /* Reduce carousel height on mobile */
+    .hero {
+        height: 380px;
+    }
+
+    /* Smaller carousel navigation buttons */
+    .carousel-btn {
+        font-size: 19px;
+        padding: 9px 13px;
+    }
+
+    /* Adjust arrow spacing */
+    .prev {
+        left: 10px;
+    }
+
+    .next {
+        right: 10px;
+    }
+}
+
+
+/* =========================================
+   ACCESSIBILITY
+   ========================================= */
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

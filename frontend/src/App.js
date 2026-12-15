@@ -21,6 +21,8 @@ import PatientMedicalRecords from './pages/Patient/medicalRecords';
 import PatientProfile from './pages/Patient/profile';
 import Home from './pages/Home';
 import About from './pages/about';
+import Contact from './pages/contact';
+
 
 
 
@@ -56,6 +58,9 @@ function App() {
           <Route path='/patient/medical-records' element={<PatientMedicalRecords />} />   
           <Route path='/patient/profile' element={<PatientProfile />} />       
           <Route path='/about' element={<About />} />
+          <Route path='/contact' element={<Contact />} />
+          <Route path='/appointmentsGuest' element={<AppointmentsGuest />} />
+
         </Routes>
     </div>
     </Router>

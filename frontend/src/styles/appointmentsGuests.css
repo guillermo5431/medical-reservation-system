@@ -1,0 +1,120 @@
+
+/* Main Page */
+.appointments-guest {
+  min-height: 100vh;
+  padding: 50px 20px;
+  background: #f4f7fb;
+  font-family: Arial, sans-serif;
+  color: #263445;
+}
+
+/* Page Header */
+.appointments-guest h1 {
+  text-align: center;
+  font-size: 32px;
+  margin-bottom: 10px;
+  color: #1e3a5f;
+}
+
+.appointments-guest > p {
+  text-align: center;
+  color: #718096;
+  margin-bottom: 35px;
+  font-size: 15px;
+}
+
+/* Booking Form */
+.appointments-guest form {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 35px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
+}
+
+/* Form Sections */
+.appointments-guest section {
+  margin-bottom: 30px;
+}
+
+.appointments-guest h2 {
+  font-size: 20px;
+  color: #24476b;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e5eaf0;
+}
+
+/* Labels */
+.appointments-guest label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #34465a;
+}
+
+/* Inputs and Selects */
+.appointments-guest input,
+.appointments-guest select {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  border: 1px solid #d5deea;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #263445;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.appointments-guest input:focus,
+.appointments-guest select:focus {
+  border-color: #3678bd;
+  box-shadow: 0 0 0 3px rgba(54, 120, 189, 0.12);
+}
+
+/* Submit Button */
+.appointments-guest button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #2869a8;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.appointments-guest button:hover {
+  background: #1e5287;
+  transform: translateY(-1px);
+}
+
+.appointments-guest button:active {
+  transform: translateY(0);
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .appointments-guest {
+    padding: 30px 15px;
+  }
+
+  .appointments-guest h1 {
+    font-size: 26px;
+  }
+
+  .appointments-guest form {
+    padding: 22px 18px;
+  }
+
+  .appointments-guest h2 {
+    font-size: 18px;
+  }
+}
