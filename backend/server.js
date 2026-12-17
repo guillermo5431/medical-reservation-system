@@ -82,7 +82,7 @@ app.post('/partner/login', loginLimiter, async (req, res) => {
   }
 });
 
-// Partner sign-up: creates `user` and role-specific (`admin` or `doctor`) row atomically
+// Partner sign-up: creates `user` and role-specific (`admin` or `doctor`) row automatically
 app.post('/partner/signup', async (req, res) => {
   const { name, email, phone, desiredLocation, specialty, password, role } = req.body;
 
